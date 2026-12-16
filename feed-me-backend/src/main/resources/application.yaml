@@ -1,3 +1,50 @@
 spring:
   application:
     name: feed-me-backend
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc://postgres://localhost:5432/feed_me}
+    username: ${SPRING_DATASOURCE_USERNAME:feed_me}
+    password: ${SPRING_DATASOURCE_PASSWORD:feed_me}
+    driver-classname: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      repositories:
+        enabled: true
+
+feed:
+  async:
+    enabled: true
+
+    stream:
+      key: feed:events
+
+    consumer:
+      group: feed-workers
+      name: worker-1
+      max-processing-attempts: 5
+      dlq-stream-key: feed:events:dlq
+      reclaim-enabled: true
+      reclaims-fixed-delay-ms: 5000
+      reclaim-idle-ms: 3000
+      reclaim-batch-size: 50
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  prometheus:
+    metrics:
+      export:
+        enabled: true
