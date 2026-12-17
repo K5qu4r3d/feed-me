@@ -3,6 +3,8 @@ package com.kevin.feed_me.services.impl;
 import com.kevin.feed_me.dto.FeedItemResponse;
 import com.kevin.feed_me.dto.TimelineMode;
 import com.kevin.feed_me.dto.TimelinePageResponse;
+import com.kevin.feed_me.dto.UserResponse;
+import com.kevin.feed_me.mapper.UserMapper;
 import com.kevin.feed_me.model.Relation;
 import com.kevin.feed_me.model.Post;
 import com.kevin.feed_me.model.User;
@@ -12,6 +14,7 @@ import com.kevin.feed_me.repository.UserRepository;
 import com.kevin.feed_me.services.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +38,7 @@ public class FeedServiceImpl implements FeedService {
     private final UserRepository userRepository;
     private final RelationRepository relationRepository;
     private final PostRepository postRepository;
+    private final UserMapper userMapper;
 
     @Override
     public TimelinePageResponse getHomeFeed(String userId, String cursor, int limit) {
@@ -115,6 +119,13 @@ public class FeedServiceImpl implements FeedService {
             feedMetricsService.recordServiceError("get_user_feed", e.getStatusCode().toString());
             throw e;
         }
+    }
+
+    @Override
+    public List<UserResponse> getUsers() {
+        return userRepository.findAll(Sort.by("id")).stream()
+                .map(userMapper::toUserResponse)
+                .toList();
     }
 
     private TimelinePageResponse buildTimelinePage(String timelineOwnerId,
