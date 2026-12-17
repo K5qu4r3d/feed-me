@@ -67,10 +67,6 @@ public class FeedServiceImpl implements FeedService {
             String cacheOutcome = nfsr.cacheOutcome();
             String mergeMode = determineMergeMode(normalSlice, hotSlice);
 
-            if (response == null) {
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
-            }
-
             boolean hasNextCursor = response.nextCursor() != null;
             int itemsReturned = response.items().size();
 
