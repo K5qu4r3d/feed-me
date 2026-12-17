@@ -18,6 +18,9 @@ public interface PostRepository extends JpaRepository<Post, String> {
                                                            Pageable pageable);
 
     @EntityGraph(attributePaths = "author")
+    List<Post> findByAuthor_IdOrderByCreatedAtDescIdDesc(String authorId, Pageable pageable);
+
+    @EntityGraph(attributePaths = "author")
     @Query("""
         select p from Post p
             where p.author.id in :authorIds
@@ -30,4 +33,18 @@ public interface PostRepository extends JpaRepository<Post, String> {
                                            Pageable pageable);
 
     long countByAuthor_IdIn(Set<String> nonHotAuthorIds);
+
+    @EntityGraph(attributePaths = "author")
+    @Query("""
+        select p from Post p
+            where p.author.id = :authorId
+                and (p.createdAt < :createdAt or (p.createdAt = :createdAt and p.id < :postId))
+            order by p.createdAt desc, p.id desc
+    """)
+    List<Post> findUserFeedPageAfterCursor(@Param("authorId") String userId,
+                                           @Param("createdAt") Instant createdAt,
+                                           @Param("postId") String postId,
+                                           Pageable pageable);
+
+    long countByAuthor_Id(String userId);
 }

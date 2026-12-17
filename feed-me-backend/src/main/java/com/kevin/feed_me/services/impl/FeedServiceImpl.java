@@ -89,6 +89,65 @@ public class FeedServiceImpl implements FeedService {
         }
     }
 
+    @Override
+    public TimelinePageResponse getUserFeed(String userId, String cursor, int limit) {
+        long startedAtNanos = feedMetricsService.startTimer();
+        int pageSize = normalizeLimit(limit);
+
+        feedMetricsService.recordUserFeedRequestedPageSize(limit, pageSize);
+
+        try {
+            getUser(userId);
+
+            FeedCursorCodec.FeedCursor pageCursor = FeedCursorCodec.parse(cursor);
+
+            int fetchSize = pageSize + 1;
+            List<Post> posts = fetchUserFeedPosts(userId, pageCursor, fetchSize);
+            int totalItems = Math.toIntExact(postRepository.countByAuthor_Id(userId));
+            TimelinePageResponse response = buildTimelinePage(userId, TimelineMode.USER, posts, totalItems, pageSize);
+
+            boolean hasNextCursor = response.nextCursor() != null;
+            int itemsReturned = response.items().size();
+            feedMetricsService.recordUserFeedRequest(startedAtNanos, hasNextCursor, itemsReturned);
+
+            return response;
+        } catch (ResponseStatusException e) {
+            feedMetricsService.recordServiceError("get_user_feed", e.getStatusCode().toString());
+            throw e;
+        }
+    }
+
+    private TimelinePageResponse buildTimelinePage(String timelineOwnerId,
+                                                   TimelineMode mode,
+                                                   List<Post> posts,
+                                                   int totalItems,
+                                                   int pageSize) {
+        boolean hasMore = posts.size() > pageSize;
+        List<Post> pagePosts = hasMore ? posts.subList(0, pageSize) : posts;
+
+        List<FeedItemResponse> pageItems = pagePosts.stream()
+                .map(post -> toFeedItem(post, timelineOwnerId, Set.of(timelineOwnerId)))
+                .toList();
+
+        String nextCursor = hasMore && !pageItems.isEmpty()
+                ? FeedCursorCodec.encode(pageItems.getLast())
+                : null;
+
+        return new TimelinePageResponse(timelineOwnerId, mode, totalItems, pageItems, nextCursor);
+    }
+
+    private List<Post> fetchUserFeedPosts(String userId, FeedCursorCodec.FeedCursor cursor, int fetchSize) {
+        PageRequest request = PageRequest.of(0, fetchSize);
+
+        if (cursor == null) {
+            return postRepository.findByAuthor_IdOrderByCreatedAtDescIdDesc(userId, request);
+        }
+
+        Instant createdAt = cursor.createdAt();
+        String postId = cursor.postId();
+        return postRepository.findUserFeedPageAfterCursor(userId, createdAt, postId, request);
+    }
+
     private TimelinePageResponse mergeHomeFeedSlices(String userId,
                                                      int totalItems,
                                                      int pageSize,
