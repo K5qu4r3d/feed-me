@@ -6,12 +6,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "follow_relations")
+@Table(name = "relations")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class FollowRelation {
+public class Relation {
     @EmbeddedId
-    private FollowRelationId id;
+    private RelationId id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @MapsId("followerId")
@@ -23,8 +23,8 @@ public class FollowRelation {
     @JoinColumn(name = "target_user_id", nullable = false)
     private User targetUser;
 
-    public FollowRelation(FollowRelationId id, User follower, User targetUser) {
-        this.id = new FollowRelationId(follower.getId(), targetUser.getId());
+    public Relation(RelationId id, User follower, User targetUser) {
+        this.id = new RelationId(follower.getId(), targetUser.getId());
         this.follower = follower;
         this.targetUser = targetUser;
     }

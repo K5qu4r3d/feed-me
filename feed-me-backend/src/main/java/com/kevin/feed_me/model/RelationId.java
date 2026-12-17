@@ -9,7 +9,7 @@ import lombok.*;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @EqualsAndHashCode
-public class FollowRelationId {
+public class RelationId {
     @Column(name = "follower_id")
     private String followerId;
 

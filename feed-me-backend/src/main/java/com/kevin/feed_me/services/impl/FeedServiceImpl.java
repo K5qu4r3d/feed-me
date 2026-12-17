@@ -3,10 +3,10 @@ package com.kevin.feed_me.services.impl;
 import com.kevin.feed_me.dto.FeedItemResponse;
 import com.kevin.feed_me.dto.TimelineMode;
 import com.kevin.feed_me.dto.TimelinePageResponse;
-import com.kevin.feed_me.model.FollowRelation;
+import com.kevin.feed_me.model.Relation;
 import com.kevin.feed_me.model.Post;
 import com.kevin.feed_me.model.User;
-import com.kevin.feed_me.repository.FollowRelationRepository;
+import com.kevin.feed_me.repository.RelationRepository;
 import com.kevin.feed_me.repository.PostRepository;
 import com.kevin.feed_me.repository.UserRepository;
 import com.kevin.feed_me.services.*;
@@ -33,7 +33,7 @@ public class FeedServiceImpl implements FeedService {
     private final FeedMetricsService feedMetricsService;
     private final FeedCacheService feedCacheService;
     private final UserRepository userRepository;
-    private final FollowRelationRepository followRelationRepository;
+    private final RelationRepository relationRepository;
     private final PostRepository postRepository;
 
     @Override
@@ -303,7 +303,7 @@ public class FeedServiceImpl implements FeedService {
     }
 
     private VisibleAuthors getVisibleAuthors(User viewer) {
-        List<FollowRelation> followRelations = followRelationRepository.findByFollower_Id(viewer.getId());
+        List<Relation> relations = relationRepository.findByFollower_Id(viewer.getId());
 
         Set<String> allAuthorIds = new LinkedHashSet<>();
         Set<String> hotAuthorIds = new LinkedHashSet<>();
@@ -317,7 +317,7 @@ public class FeedServiceImpl implements FeedService {
             nonHotAuthorIds.add(viewer.getId());
         }
 
-        for (FollowRelation relation : followRelations) {
+        for (Relation relation : relations) {
             User author = relation.getTargetUser();
 
             allAuthorIds.add(author.getId());
