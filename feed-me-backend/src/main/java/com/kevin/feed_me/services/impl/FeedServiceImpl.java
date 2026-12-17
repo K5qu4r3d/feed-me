@@ -188,7 +188,7 @@ public class FeedServiceImpl implements FeedService {
                 : mergedItems;
 
         String nextCursor = hasMore && !pageItems.isEmpty()
-                ? FeedCursorCodec.encode(pageItems.get(pageItems.size() - 1))
+                ? FeedCursorCodec.encode(pageItems.getLast())
                 : null;
 
         feedMetricsService.recordHomeFeedMerge(
